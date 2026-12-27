@@ -3,19 +3,19 @@
 // ------------------------------------------------------------------
 const ACCOUNTS = {
   trackA_user: {
-    password: "trackA1234",
+    password: "example-password-1",
     role: "trackA",
     displayName: "트랙A 씬파일러",
     redirect: "track-a.html",
   },
   SYN235837: {
-    password: "trackB1234",
+    password: "example-password-2",
     role: "trackB",
     displayName: "SYN_235837",
     redirect: "track-b.html",
   },
   reviewer: {
-    password: "reviewer1234",
+    password: "example-password-3",
     role: "examiner",
     displayName: "심사자",
     redirect: "examiner.html",
