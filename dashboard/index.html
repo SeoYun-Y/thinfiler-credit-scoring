@@ -243,7 +243,7 @@ const TRACKS = {
       {label:'5등급 이상', risk:'23%', prec:'13.38%', rec:'72.75%', use:'보증기관 권장'},
       {label:'9등급(최고위험만)', risk:'1%', prec:'50.17%', rec:'11.87%', use:'은행 권장'},
     ],
-    existAuc:0.5265, existP:'p=0.297 · 0.5 포함 · 찍기와 구분 안 됨',
+    existAuc:0.5265, existP:'p=0.297 · 0.5 포함 · 우연과 구분되지 않음',
     altAuc:0.7739, altP:'p<0.001 · 우연일 가능성 0/1000',
     indepNote:'다른 데이터(실측 라벨 68,677명) · 다른 변수 구성(10개)으로 AUROC 0.690 확인. 숫자를 직접 비교하지 않습니다.',
     factors:[
@@ -404,7 +404,7 @@ function screenP1(){ return `
   <div class="h1s">위험해서가 아니라,<br>정보가 없었을 뿐이에요</div>
   <div class="p1s">기존 신용점수만으로는 씬파일러를 제대로 평가할 수 없다는 게, 실제 데이터로 반복 확인됐어요.</div>
   <div class="card"><div class="row-between"><span style="font-size:13px;font-weight:700;">대안정보 결합 시 예측정확도</span><span class="num-pos">상승</span></div>
-    <div class="foot-note">Track B 사후검증 · 기존 신용정보 AUC 0.53(p=0.297, 찍기 수준) → 대안변수 AUC 0.77(p&lt;0.001)</div></div>
+    <div class="foot-note">Track B 사후검증(합성데이터) · 기존 신용정보 26개 AUC 0.53(p=0.297, 우연과 구분되지 않음) → 대안변수 AUC 0.77(p&lt;0.001)</div></div>
   <div class="card"><div class="row-between"><span style="font-size:13px;font-weight:700;">Track A 독립 검증</span><span class="num-pos">AUROC 0.690</span></div>
     <div class="foot-note">실측 라벨 68,677명 · 95% CI [0.646, 0.731] · 인구통계 변수 전면 배제</div></div>
   <div class="card"><div class="row-between"><span style="font-size:13px;font-weight:700;">재현성</span><span class="num-pos">확인됨</span></div>
@@ -456,6 +456,11 @@ function manageLoadingTimer(curId){
   }
 }
 function clearLoadingTimer(){ if(loadingTimer){ clearInterval(loadingTimer); loadingTimer=null; } }
+function resultCardText(grade){
+  if(grade<=3) return `신용이력을 가진 사람들 중에서도 우수한 등급대 분포와 유사한 패턴이에요. 대안정보 기준으로 안정적인 신호가 확인돼요.`;
+  if(grade<=6) return `신용이력을 가진 사람들의 중간등급대 분포와 유사한 패턴이에요. 위험군이 아니라 <b>정보가 부족했던 것</b>으로 해석돼요.`;
+  return `신용이력을 가진 사람들 중 상대적으로 위험 신호가 많은 등급대 분포와 유사해요. 대안정보 기준의 참고 결과이니, 심사 시 다른 근거와 함께 확인해 주세요.`;
+}
 function screenP4(){
   const t=T(), d=demo(); const dist = t.dist || [8,14,20,22,18,10,5,2,1]; const max=Math.max(...dist);
   const bars = dist.map((v,i)=>{ const grade=i+1; const isMe=grade===d.grade;
@@ -465,8 +470,8 @@ function screenP4(){
   <div class="grade-big"><span class="n">${d.grade}</span><span class="u">/ 9등급</span></div>
   <div class="badge manage" style="margin-bottom:8px;">${d.grade<=3?'우수 등급대':(d.grade<=6?'중간 등급대 · 안정적 패턴':'관찰이 필요한 구간')}</div>
   <div class="hist">${bars}</div>
-  <div class="foot-note">동일 모집단(${t.popLabel}) 대비 상위 <b>${d.pct}%</b> 구간이에요.</div>
-  <div class="card tinted" style="margin-top:16px;">신용이력을 가진 사람들의 중간등급대 분포와 유사한 패턴이에요. 위험군이 아니라 <b>정보가 부족했던 것</b>으로 해석돼요.</div>
+  <div class="foot-note">동일 모집단(${t.popLabel}) 대비 상위 <b>${(100-d.pct).toFixed(1).replace(/\.0$/,'')}%</b> 구간이에요.</div>
+  <div class="card tinted" style="margin-top:16px;">${resultCardText(d.grade)}</div>
   <div class="foot-note">이 등급은 참고용이에요. 최종 대출·보증 심사는 각 기관의 별도 기준에 따라요.</div>
   <div class="btn btn-primary" style="margin-top:14px;" onclick="advance()">왜 이 등급인지 보기 →</div>
 `; }
